@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vent It Out!!</title>
+     <style>
+    body {
+      font-family: 'Courier New', Courier, monospace;
+      background-color: #f4f4f4;
+    }
+
+    .contain {
+      width: 500px;
+      margin: auto;
+      background: lightslategray;
+      padding: 20px;
+      border-radius: 10px;
+      margin-top: 50px;
+      box-shadow: 0 0 10px rgba(0,0,0,0.1);
+    }
+
+    input, select {
+      width: 95%;
+      padding: 8px;
+      margin: 8px 0;
+    }
+
+    #terms {
+      width: 10%;
+    }
+
+    button {
+      padding: 10px;
+      width: 100%;
+      margin-top: 5px;
+      background-color: brown;
+      color: white;
+      border: none;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background-color: orange;
+    }
+
+    .errors {
+      color: red;
+      margin-bottom: 10px;
+      min-height: 18px;
+    }
+  </style>
+</head>
+
+<body>
+    <div class="contain">
+    <h2>Wlcome to SO3's "Vent it Out!"</h2>
+    <h3>Would you like to pre-order our product</h3>
+    <div id="error-display"></div>
+    
+    <form onsubmit="return handleOrder(event)">
+    <label>Name:</label>
+    <input type="text" id="name">
+
+    <label>Product size:</label>
+    <select id="variant">
+      <option value="">Select</option>
+      <option value="value1">Small size(450 PHP)</option>
+      <option value="value2">Regular size(730 PHP)</option>
+      <option value="value3">Large size(1200 PHP)</option>
+    </select>
+
+    <label>Quantity:</label>
+    <input type="number" id="quantity">
+
+    <label>Pickup Method:</label>
+    <select id="pickup" onchange="toggleAddress()">
+      <option value="">Select</option>
+      <option value="Delivery">Delivery</option>
+      <option value="Meetup">Meetup</option>
+    </select>
+
+    <label>Address (for delivery only):</label>
+    <input type="text" id="address">
+
+    <label>
+      <input type="checkbox" id="terms"> I accept terms
+    </label>
+    <br><br>
+
+    <button type="button" onclick="fLashbackS()">Load Previous Order</button>
+    <button type="submit">Submit</button>
+
+  </form>
+</div>
+
+<script>
+function setCookie(name, value, maxAge) {
+
+    let cookiechain = name + "=" + value + ";";
+    if (maxAge > 0) {
+        cookiechain = "max-age=" + maxAge + ";";
+    }
+    
+    document.cookie = cookiechain;
+    alert(document.cookie);
+}
+
+function getCookie(name) {
+  let nameEq = name + "=";
+  let ca = document.cookie.split(';');
+  for (let i = 0; i < ca.length; i++) {
+    let c = ca[i].trim();
+    if (c.indexOf(nameEq) == 0) return c.substring(nameEq.length, c.length);
+  }
+  return "";
+}
+
+function validateForm() {
+    let errors = [];
+    const name = document.getElementById("name").value.trim();
+    const variant = document.getElementById("variant").value;
+    const quantity = document.getElementById("quantity").value;
+    const pickup = document.getElementById("pickup").value;
+    const address = document.getElementById("address").value.trim();
+    const terms = document.getElementById("terms").checked;
+
+    if (!name || !variant || !quantity || !pickup) errors.push("All fields must be filled out.");
+    if (pickup === "Delivery" && !address) errors.push("Address is required for delivery.");
+    
+    if (quantity <= 0) errors.push("Quantity must be greater than 0.");
+    
+    if (!terms) errors.push("You must accept the terms.");
+
+  const errorDiv = document.getElementById("error-display");
+    if (errors.length > 0) {
+        errorDiv.innerHTML = "<strong>The following fields cannot be empty/strong><br>" + errors.join("<br>");
+        errorDiv.style.display = "block";
+        return false;
+    }
+    errorDiv.style.display = "none";
+    return true;
+}
+
+function handleOrder(event) {
+    event.preventDefault();
+    
+    if (validateForm()) {
+
+        setCookie("customerName", document.getElementById("name").value, 3600);
+        
+        localStorage.setItem("product", document.getElementById("variant").value);
+        localStorage.setItem("quantity", document.getElementById("quantity").value);
+        localStorage.setItem("pickup", document.getElementById("pickup").value);
+        localStorage.setItem("address", document.getElementById("address").value);
+
+        window.location.href = "recipt.html";
+    }
+}
+
+function fLashbackS() {
+  const savedName = getCookie("customerName");
+  if (savedName) {
+    document.getElementById("name").value = savedName;
+    document.getElementById("variant").value = localStorage.getItem("product") || "";
+    document.getElementById("quantity").value = localStorage.getItem("quantity") || "";
+    document.getElementById("pickup").value = localStorage.getItem("pickup") || "";
+    document.getElementById("address").value = localStorage.getItem("address") || "";
+    alert("Previous order loaded!");
+  } else {
+    alert("No cookie found.");
+  }
+}
+
+function toggleAddress() {
+    const pickup = document.getElementById("pickup").value;
+    const addrInput = document.getElementById("address");
+    addrInput.required = (pickup === "Delivery");
+}
+</script>
+</body>
+</html>

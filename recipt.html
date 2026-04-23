@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Woohoo!</title>
+    <style>
+        body {
+            background-color: lightgray;
+            font-family: Cambria, Cochin, Georgia, Arial, Helvetica, sans-serif;
+            text-align: center;
+            padding-top: 50px;
+        }
+        #submitted-content {
+            background-color: white;
+            padding: 20px;
+            margin: 20px auto;
+            width: 80%;
+            max-width: 600px;
+            border-radius: 8px;
+            text-align: left;
+        }
+    </style>
+</head>
+</head>
+<body>
+
+    <div id="submitted-content">
+        <h2>Pre-Order Summary</h2>
+        
+        <div class="detail-row"><span class="label">Customer Name:</span> <span id="disp-name"></span></div>
+        <div class="detail-row"><span class="label">Product Name:</span> <span id="disp-product"></span></div>
+        <div class="detail-row"><span class="label">Quantity:</span> <span id="disp-qty"></span></div>
+        <div class="detail-row"><span class="label">Pickup Method:</span> <span id="disp-pickup"></span></div>
+        <div id="address-row" class="detail-row" style="display:none;"><span class="label">Address:</span> <span id="disp-address"></span></div>
+        
+        <div class="detail-row total"><span class="label">Total Amount:</span> <span id="disp-total"></span></div>
+
+        <div class="thanks">
+            Thank you for supporting SO3's STEM Fair project! 🚀
+        </div>
+    </div>
+
+    <button onclick="window.location.href='index.html'" style="padding: 10px 20px; cursor: pointer;">Place Another Order</button>
+
+<script>
+function getCookie(name) {
+    let keyEq = name + "=";
+    let cookies = document.cookie.split(";");
+    for (let i = 0; i < cookies.length; i++) {
+        let c = cookies[i].trim();
+        if (c.indexOf(keyEq) == 0) return decodeURIComponent(c.substring(keyEq.length));
+    }
+    return "Not Found";
+}
+
+window.onload = function() {
+  const customerName = getCookie("customerName");
+  const product = localStorage.getItem("product") || "N/A";
+  const quantity = parseInt(localStorage.getItem("quantity")) || 0;
+  const pickup = localStorage.getItem("pickup") || "N/A";
+  const address = localStorage.getItem("address") || "";
+
+  let price = 0;
+  if (product === "value1") price = 450;
+  else if (product === "value2") price = 730;
+  else if (product === "value3") price = 1200;
+
+  const totalAmount = price * quantity;
+
+  document.getElementById("disp-name").innerText = customerName;
+ 
+  const productNames = {"value1": "Small size", "value2": "Regular size", "value3": "Large size"};
+  document.getElementById("disp-product").innerText = productNames[product] || product;
+  
+  document.getElementById("disp-qty").innerText = quantity;
+  document.getElementById("disp-pickup").innerText = pickup;
+  document.getElementById("disp-total").innerText = "PHP " + totalAmount.toLocaleString();
+
+  if (pickup === "Delivery") {
+    document.getElementById("address-row").style.display = "block";
+    document.getElementById("disp-address").innerText = address;
+  }
+}
+</script>
+
+</body>
+</html>
